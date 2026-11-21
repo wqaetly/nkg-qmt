@@ -22,12 +22,12 @@
 
 JSON 顶层字段：
 
-- `title`、`subtitle`、`as_of`、`generated_at`：字符串；清楚区分公告截止、生成时间与行情时间。
-- `status`：`complete` 或 `partial`。Gemini 没完成时不能标完整；资料缺口保留在正文。
+- `title`、`subtitle`、`as_of`、`generated_at`：区分信息截止和实际生成时刻，`generated_at` 为带时区 ISO 时间。真实持仓报告另需 `snapshot_sha256`，在研究开始时用 `journal snapshot-id` 对原始快照取指纹，不在归档前从最新快照倒填。
+- `status`：`complete` 或 `partial`。本次要求的数据或研究环节未完成不能标完整；未要求 Gemini 则注明未启用。资料缺口保留在正文。
 - `expected_symbols`：本次全部研究代码列表，渲染时核对遗漏和重复。
 - `decision`：一句行动摘要；`summary`：最多三个理由字符串。
 - `securities`：逐只研究对象，字段如下。
-- `portfolio`、`audit`：数组，各项只有 `title`、`text`，均为纯文本。组合含真实持仓时仅本地；audit 必须有行情时刻、Gemini 状态、核验修正、未查项。
+- `portfolio`、`audit`：数组，各项只有 `title`、`text`，均为纯文本。组合含真实持仓时仅本地；audit 必须有行情时刻、联网核验状态、修正及缺口，使用 Gemini 时记录完成状态。
 - `footer`：使用限制与下次复核方式。
 - `visuals`：图表数据，格式见下。没有依据时省略对应图表并在正文说明，不为满足版式编数。
 

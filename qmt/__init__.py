@@ -1,1 +1,1 @@
-"""Read-only market-data helpers for Agent-driven stock research."""
+"""Value research, private research history and local paper accounting. No broker execution."""

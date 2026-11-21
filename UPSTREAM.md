@@ -2,15 +2,15 @@
 
 ## 研究技能
 
-`skills/dividend-stock-research/` 从 [wqaetly/dividend-stock-research](https://github.com/wqaetly/dividend-stock-research/tree/1cd5475314fefdcedb9fcf7bcc4c3fe4fd1f8e41) 导入，版本 `1cd5475314fefdcedb9fcf7bcc4c3fe4fd1f8e41`，核验日期 2026-11-10。保留原始 [MIT 许可证](skills/dividend-stock-research/LICENSE)、计算器、测试和更早上游的 [来源说明](skills/dividend-stock-research/UPSTREAM.md)。
+本项目维护两个本地方法入口，不需要下载整仓。上游为固定版本的第三方研究材料，不是本人授权、业绩证明或交易指令。
 
-本库增加 Tushare HTTP/Fuyao 接入说明及与 `market-session-research` 的协作入口。股息计算器的数学逻辑未改动，仅用于情景算术；分析方法不代表经过验证的收益策略。
-
-`skills/market-session-research/` 用于编排数据筛选、Gemini 网页 Deep Research 和 Codex 独立核验。它不包含模型 API 调用、交易执行或固定选股算法。默认报告时间是使用偏好，不代表已经配置了定时任务。
+- [巴菲特 · 本地默认方法](skills/buffett/SKILL.md)，依据[上游 aeeae92](https://github.com/agi-now/buffett-skills/blob/aeeae92c22c4770cd1277a35d37294c9c2435475/skills/buffett/SKILL.md)。采用能力圈、耐久性、护城河趋势、管理层诚信、所有者收益和安全边际，持仓另查退出条件。量化初筛仅是本项目有限覆盖的研究队列，不声称是巴菲特的选股公式。
+- [李大霄 · 本地可选方法](skills/li-daxiao/SKILL.md)，依据[上游 00cabda](https://github.com/sherjy/li-daxiao-skill/blob/00cabda00f29df796978ec7d30cb233d7220d836/SKILL.md)。采用 A 股政策、股债收益率比较、情绪、杠杆与周期反证；按原方法适用范围只做方向性观察，不生成个股买卖点。不采用人物扮演、固定看多或不可证伪的市场底部命名。
 
 ## 只读数据
 
 - [Tushare HTTP 协议](https://tushare.pro/document/1?doc_id=130)：本库 `qmt.market` 通过 HTTPS 查询，拒绝重定向并隐藏上游错误原文，避免暴露凭据。
+- [富途 OpenAPI 行情接口](https://openapi.futunn.com/futu-api-doc/quote/overview.html)：使用可选 `futu-api` 对接本机 OpenD，只调用行情上下文。富途与 Fuyao 是两个不同来源。
 - [分红字段](https://tushare.pro/document/2?doc_id=103)：`cash_div_tax` 为税前元/股，`stk_div` 为每股送转；提案、实施、登记、除息和到账日期分别核验。
 - [利润表](https://tushare.pro/document/2?doc_id=33)、[资产负债表](https://tushare.pro/document/2?doc_id=36)、[现金流](https://tushare.pro/document/2?doc_id=44)、[财务指标](https://tushare.pro/document/2?doc_id=79)：区分报告期、公告/修订日期、合并口径与累计期间。缺失不视为零。
 - [Fuyao 官方文档](https://fuyao.aicubes.cn/llms.txt)：接口与单位差异、已知覆盖限制详见 [数据接入说明](skills/market-session-research/references/data-sources.md)。
