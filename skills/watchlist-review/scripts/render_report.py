@@ -125,7 +125,7 @@ def render(report):
         parts.append(f'<details class="disclosure"><summary>{esc(group["title"])}</summary><p>{esc(group["text"])}</p></details>')
     parts.append('</section><section id="audit"><h2>证据、研究状态与待核验事项</h2>')
     for item in report['audit']:
-        parts.append(f'<details class="disclosure" {"open" if "Gemini" in item["title"] else ""}><summary>{esc(item["title"])}</summary><p>{esc(item["text"])}</p></details>')
+        parts.append(f'<details class="disclosure"><summary>{esc(item["title"])}</summary><p>{esc(item["text"])}</p></details>')
     parts.append(f'</section><footer>{esc(report["footer"])}</footer></main></body></html>')
     return '\n'.join(parts)
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "红利选股研究"
+  short_description: "核查派息和现金覆盖，按需比较目标股息率对应的价格"
+  default_prompt: "使用 $dividend-stock-research，按我指定的范围核对分红公告与现金覆盖，说明风险和下次复核条件。只在问买价时计算股息门槛，和企业估值分开。"

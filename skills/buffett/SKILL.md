@@ -5,7 +5,7 @@ description: 本项目默认个股研究方法。对公开候选和已持有公�
 
 # 巴菲特式企业研究
 
-先回答「如果市场几年不开盘，我为什么要拥有这门生意？」而不是「今天哪只股票最便宜？」本方法决定论点、估值与退出条件；账户、行情和记账仍走[日课操作手册](../market-session-research/references/value-workflow.md)。如只问企业，不要打开私人账户。
+先回答「如果市场几年不开盘，我为什么要拥有这门生意？」只问企业时直接回答，不读账户、不记账。只查一条新闻或比较主题候选，按[问题范围](../market-session-research/SKILL.md)答到所问为止。基金走 [ETF 核验](../market-session-research/references/data-sources.md#etf)。
 
 1. **能力圈和耐久性。** 用一段话写清客户是谁、为何付款、企业如何留住利润、十年后竞争优势靠什么维持。列出最可能造成永久性损失的路径。无法解释的生意放弃；交易更活跃、规模更大或市盈率更低都不能弥补这一项。
 2. **护城河不是筛选指标。** 从实际提价后的销量、客户留存、更换成本、相对成本曲线或网络效应中找可核验的证据。对照竞争者，判断优势在扩大、维持还是收窄。商品价格上涨导致全行业一起赚钱，不是企业独有优势。用多年财报和逆风年份核实，不把滚动一年外推十年。
@@ -16,4 +16,14 @@ description: 本项目默认个股研究方法。对公开候选和已持有公�
 
 模拟盘新个股论点标记 `strategy: buffett`，经当日有效报价、买价和资金约束后才可记录意图。实盘只给条件建议。历史策略产物不补标签，不当作新论点。方法来源：[固定版本的上游研究框架](https://github.com/agi-now/buffett-skills/blob/aeeae92c22c4770cd1277a35d37294c9c2435475/skills/buffett/SKILL.md)；这里是本项目的操作口径，不代表巴菲特本人或伯克希尔。
 
-深研时按上游固定版本对照[业务与护城河](https://github.com/agi-now/buffett-skills/blob/aeeae92c22c4770cd1277a35d37294c9c2435475/skills/buffett/references/03-business-moat.md)、[管理层](https://github.com/agi-now/buffett-skills/blob/aeeae92c22c4770cd1277a35d37294c9c2435475/skills/buffett/references/04-management-governance.md)、[所有者收益](https://github.com/agi-now/buffett-skills/blob/aeeae92c22c4770cd1277a35d37294c9c2435475/skills/buffett/references/05-financial-metrics.md)、[估值与资本配置](https://github.com/agi-now/buffett-skills/blob/aeeae92c22c4770cd1277a35d37294c9c2435475/skills/buffett/references/06-valuation-capital.md)；复核卖出条件则看[风险与行为](https://github.com/agi-now/buffett-skills/blob/aeeae92c22c4770cd1277a35d37294c9c2435475/skills/buffett/references/07-risk-behavior.md)。这些材料用来提出要查的问题；公司事实必须取自当期披露。
+## 现价需要多高的盈利
+
+独立估值后再做这道反算。核实未复权报价和时刻、对应股份权利、股数、币种及摊薄风险。选有历史或可比公司依据的正市盈率区间，列明理由。按同一公司权益口径，**所需年归母净利润 = 当前股权市值 ÷ 假设市盈率**。多地上市或不同股权无法统一时，改算同权每股所需盈利，不能把一个柜台的市值除以全公司利润。
+
+例如市值 100 亿元，按 20 倍、25 倍分别要年赚 5 亿、4 亿元。这是今天的价格在给定倍数下需要的盈利，不是对未来利润的预测。若问持有 n 年的回报，假设不派息、不增发，期末所需盈利 = 当前市值 × (1 + 要求的年回报率)^n ÷ 期末倍数；有分红或摊薄时按每股现金流和期末股数另算。
+
+对照历史利润峰值、同业净利率和市场容量。若可持续归母净利率为正，用所需利润除以它估算收入门槛。亏损公司先解释扭亏途径和利润缺口，不用负 PE 或从负数算复合增速。倍数或利润率站不住脚就留空，说明要看到什么证据。反算只检验预期，不替代所有者收益估值、安全边际或 `qmt.value` 的判断。
+
+## 现在投入值得吗
+
+选业务和盈利口径相近的同行作基准，比较同一时期的现金转化、资本回报、负债和估值，解释溢价是否合理。找不到合适同行就说明差异。对照保留现金等下一次披露的选择，点明现在投入承担的下行风险、等待的代价和转向条件。用户只问一家时不另开同行深研。上游材料仅供追溯方法，日常按本页执行，公司事实查当期原文。

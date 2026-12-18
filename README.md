@@ -1,8 +1,12 @@
 # NKG 价值投资日课
 
-在本项目里对 Codex 说：**「用 `$market-session-research` 做今天的价值投资日课。先回顾上次判断，再筛候选、复核持仓；模拟账户符合条件才记录决策，否则等待。」** 无需自行运行每个脚本。首次没有模拟资金预算时只做研究，不把真实持仓或账户余额当作模拟本金。
+直接问「这条新闻和这家公司有关系吗？」会先核对消息、业务往来和利润来源。追问「那买什么？」只比较这个主题里最相关的几家，说明为什么选它们，或者为什么先留现金。问「这只股票现在贵吗？」才深入算企业价值，反推现价要求的利润。普通问题直接在对话里回答，不读账户，不自动生成报告。
 
-Agent 负责读公告、判断企业和反证。Python 只做批量取数和初筛、估值算术、模拟撮合与记账、跨天归档；不是另一个分析模型。每天保留一句可证伪的判断，列到期时间；下次凭新证据回顾，不因午盘价格改变而改写晨间原句。
+问分红时用[红利研究](skills/dividend-stock-research/SKILL.md)，股息门槛与企业估值分开。问 [ETF](skills/market-session-research/references/data-sources.md#etf) 时看指数、重叠、费用、跟踪和折溢价。要保留结果可以直接说「保存为 Markdown」或「生成网页」，不会顺带启动日课。
+
+要同时复核两盘，明确说「用 `$market-session-research` 做今天的价值投资日课」。首次没有模拟资金预算时只做研究，不把真实持仓或账户余额当作模拟本金。
+
+Agent 读公告、判断企业价值、找反证。Python 负责批量取数和初筛、估值算术、模拟撮合与记账、跨天归档。实盘或综合日课每天最多保留一句可证伪的判断，列到期时间；下次凭新证据回顾，不因午盘价格改变而改写晨间原句。
 
 ## 按盘分析
 
@@ -18,9 +22,22 @@ Agent 负责读公告、判断企业和反证。Python 只做批量取数和初�
 ## 一次配置
 
 - Python 3.10+。在项目根目录运行。将 `.env.example` 复制为 `.env`（已有则**不要覆盖**），只在 `.env` 填 `TUSHARE_TOKEN=你的密钥`；也可使用同名环境变量。Tushare 官方地址不用另配。不要发密钥给 Agent。
-- **联网搜索直接用当前 Codex 的原生搜索**，不另外配置搜索密钥。优先打开公司或交易所披露原文，搜不到就记缺口。Gemini Deep Research 是显式要求时的扩展，不是日课前置条件。
+- **联网核验用 Codex 自带的搜索**，不用另配搜索密钥。直接查公司、交易所或监管机构的披露原文，复算关键数字，查不到就记缺口。
 - **富途**是可选行情源：本机启动已登录且有相应行情权限的 OpenD，Python 环境安装官方 `futu-api`。默认 `127.0.0.1:11111`；配置与接口限制见[取数指引](skills/market-session-research/references/data-sources.md)。只接行情，不接交易、持仓或解锁接口。Fuyao 是另一可选来源，不是富途。
-- Codex 可直接读取[日课 Skill](skills/market-session-research/SKILL.md)；也可将 `skills/` 下的技能目录安装到个人 Codex skills 目录。运行时仍需本项目提供 Python 工具。日课支持手动或由宿主定时触发，本库不会自行启动常驻进程或创建定时任务。
+- 以仓库内的[研究入口](skills/market-session-research/SKILL.md)为准。在项目根目录运行命令。需要在宿主中安装时，用目录链接指向仓库 `skills/` 下各技能，不维护第二份副本。只链接自己信任的仓库，更新后重新加载技能。日课支持手动或由宿主定时触发，本库不自行创建定时任务。
+
+Windows 上，在仓库根目录用 PowerShell 连接到 OMP 的个人技能目录。先把同名旧副本备份到技能目录之外；下例遇到已有目录会停下，不会覆盖。
+
+```powershell
+$dest = Join-Path $HOME '.omp/agent/skills'
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+foreach ($skill in Get-ChildItem ./skills -Directory) {
+    if (!(Test-Path (Join-Path $skill.FullName 'SKILL.md'))) { continue }
+    $link = Join-Path $dest $skill.Name
+    if (Test-Path $link) { throw "目录已存在：$link" }
+    New-Item -ItemType Junction -Path $link -Target $skill.FullName | Out-Null
+}
+```
 
 ## 日课做什么
 
@@ -42,6 +59,8 @@ Agent 负责读公告、判断企业和反证。Python 只做批量取数和初�
 
 ```powershell
 python -X utf8 -m unittest discover -s tests -v
+Push-Location skills/dividend-stock-research
+try { python -X utf8 -m unittest discover -s tests -v } finally { Pop-Location }
 ```
 
 测试覆盖数据边界、研究归档和模拟账务，不代表行情授权、成交可实现性或历史收益已验证。

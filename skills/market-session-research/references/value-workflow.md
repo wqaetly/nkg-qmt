@@ -44,12 +44,16 @@ python -m qmt.journal daily-due
 python -m qmt.journal daily-list
 python -m qmt.journal daily-add --input "$R/daily.json"
 python -m qmt.journal daily-review --date $PriorDayISO --input "$R/review.json"
-python -m qmt.journal snapshot-id
-python -m qmt.journal report-import --report "$R/report.json"
+python -m qmt.journal snapshot-id --snapshot "$Snapshot"
+python -m qmt.journal report-import --report "$R/report.json" --snapshot "$Snapshot"
 python -m qmt.journal security-history --symbol $S
 ```
 
-首次运行先查历史；北京当天已有一句就引用，不再发表另一条。`daily.json` 含 `date`（北京今天 YYYY-MM-DD）、`sentence`（一行）、`basis`、`expected`、`falsifier` 和 `due_at`（未来带时区时刻）。句式可以是“在 X 证据到来前，维持 Y；若 Z 出现则修正”。`review.json` 含 `outcome`（`confirmed/refuted/mixed/inconclusive`）、`observation`、`observed_at`（到期后实际观察时刻）和 `source`（HTTPS 原文或相对本输入的证据文件）。尚无后验信息就不提前判定，`inconclusive` 可待新证据再追加。个人复核按 [watchlist-review](../../watchlist-review/SKILL.md) 先把指纹写进报告，未确认身份或只覆盖部分标的时保留原始报告，不把它归档成已完成。`--db` 是模块级参数，位于子命令**之前**，用于隔离演练数据。
+本节仅用于全量实盘或综合日课。`$Snapshot` 是本次留档快照路径，开始和归档时用同一文件。默认日记库为 `data/watchlist/journal.sqlite3`。综合日课只处理一次，不向模拟盘提供个人日记。
+
+先查 `daily-due` 和 `daily-list`。北京当天已有一句就引用原文，不改写。仅在有依据时写一条 `daily.json`：`date`（北京今天 YYYY-MM-DD）、`sentence`（一行）、`basis`（事实、日期和来源）、`expected`、`falsifier` 和 `due_at`（未来带时区时刻）。句式可以是“在 X 证据到来前，维持 Y；若 Z 出现则修正”。
+
+到期后按原标准查新事实。`review.json` 含 `outcome`（`confirmed/refuted/mixed/inconclusive`）、`observation`、`observed_at`（到期后实际观察时刻）和 `source`（已核实 HTTPS 原文或相对本输入的证据文件）。未发布就保留待办，证据不足以定论可追加 `inconclusive`，之后只凭更新证据再复核。个人复核按 [watchlist-review](../../watchlist-review/SKILL.md) 先把指纹写进报告，未确认身份或只覆盖部分标的时不归档。`--db` 是模块级参数，位于子命令**之前**，用于隔离演练数据。
 
 ## 纸上账户：收盘作决定，后续开盘才可能成交
 

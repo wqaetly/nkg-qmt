@@ -18,16 +18,16 @@
 
 ## 数据与渲染
 
-每次仍保留 `report.md` 便于下次对比，同时写 `report.json` 并用 `scripts/render_report.py` 生成同目录 `report.html`。HTML 不依赖第三方脚本、字体或在线服务，直接双击即可查看；来源链接仅在点击时访问。
+只在[报告规范](../../market-session-research/references/report-format.md)要求网页或用户指定网页时执行。写 `report.json` 后，在仓库根目录运行 `python -X utf8 skills/watchlist-review/scripts/render_report.py <report.json路径>` 生成同目录 `report.html`。HTML 不依赖第三方脚本、字体或在线服务；来源链接仅在点击时访问。
 
 JSON 顶层字段：
 
 - `title`、`subtitle`、`as_of`、`generated_at`：区分信息截止和实际生成时刻，`generated_at` 为带时区 ISO 时间。真实持仓报告另需 `snapshot_sha256`，在研究开始时用 `journal snapshot-id` 对原始快照取指纹，不在归档前从最新快照倒填。
-- `status`：`complete` 或 `partial`。本次要求的数据或研究环节未完成不能标完整；未要求 Gemini 则注明未启用。资料缺口保留在正文。
+- `status`：要求覆盖的标的都已核验并给出研究意见时用 `complete`；身份、关键数据或必要研究仍有缺口时用 `partial`，在正文列明缺口。
 - `expected_symbols`：本次全部研究代码列表，渲染时核对遗漏和重复。
 - `decision`：一句行动摘要；`summary`：最多三个理由字符串。
 - `securities`：逐只研究对象，字段如下。
-- `portfolio`、`audit`：数组，各项只有 `title`、`text`，均为纯文本。组合含真实持仓时仅本地；audit 必须有行情时刻、联网核验状态、修正及缺口，使用 Gemini 时记录完成状态。
+- `portfolio`、`audit`：数组，各项只有 `title`、`text`，均为纯文本。组合含真实持仓时仅本地；`audit` 记录行情时刻、联网核验状态、修正及缺口。
 - `footer`：使用限制与下次复核方式。
 - `visuals`：图表数据，格式见下。没有依据时省略对应图表并在正文说明，不为满足版式编数。
 
@@ -43,4 +43,4 @@ JSON 顶层字段：
 - `cashflow`：含 `period`、`unit`、`source`、`note`、`items:[{"label":"名称","operating":数值,"capex":数值}]`。当前并列图仅支持非负输入；出现负经营现金流时保留文字与原值，改用有零轴的图形后再呈现，不能取绝对值或置零。差额仅为 `operating - capex`。
 - `events`：`[{"date":"已核实日期或明确预计窗口","label":"事件","detail":"观察点","source":{"title":"原始来源","url":"https://..."}}]`。按实际日期排序，待定窗口单列在后，不由渲染器解析日期猜顺序。
 
-渲染后用浏览器检查行动摘要、全量清单、展开来源及窄屏可读性。首次报告写“首次基线”，后续报告需解释相对上次改变的证据。渲染器只按给定组内金额计算图示占比，不读取券商、不生成建议，也不会自动更新 `latest-review.json`；研究完成后由 Agent 按主技能记录状态。
+渲染后用浏览器检查行动摘要、全量清单、展开来源及窄屏可读性。首次报告写“首次基线”，后续报告需解释相对上次改变的证据。渲染器不读取券商、不生成建议、不更新 `latest-review.json`。仅全量实盘复核按主技能更新该状态。
