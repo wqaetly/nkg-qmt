@@ -1,0 +1,18 @@
+{
+  "symbol": "510300.SH", "source": "futu", "market": "CN", "currency": "CNY",
+  "adjustment": "none", "fetched_at": "2025-06-16T16:00:00+08:00",
+  "synthetic": true,
+  "bars": [
+    {"symbol":"510300.SH","trade_date":"20250602","open":16,"high":16.1,"low":15.9,"close":16},
+    {"symbol":"510300.SH","trade_date":"20250603","open":20,"high":20.1,"low":19.9,"close":20},
+    {"symbol":"510300.SH","trade_date":"20250604","open":10,"high":10.1,"low":9.9,"close":10},
+    {"symbol":"510300.SH","trade_date":"20250605","open":16,"high":16.1,"low":15.9,"close":16},
+    {"symbol":"510300.SH","trade_date":"20250606","open":8,"high":8.1,"low":7.9,"close":8},
+    {"symbol":"510300.SH","trade_date":"20250609","open":14,"high":14.1,"low":13.9,"close":14},
+    {"symbol":"510300.SH","trade_date":"20250610","open":11,"high":11.1,"low":10.9,"close":11},
+    {"symbol":"510300.SH","trade_date":"20250611","open":19,"high":19.1,"low":18.9,"close":19},
+    {"symbol":"510300.SH","trade_date":"20250612","open":17,"high":17.1,"low":16.9,"close":17},
+    {"symbol":"510300.SH","trade_date":"20250613","open":21,"high":21.1,"low":20.9,"close":21},
+    {"symbol":"510300.SH","trade_date":"20250616","open":14,"high":14.1,"low":13.9,"close":14}
+  ]
+}

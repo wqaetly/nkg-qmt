@@ -22,6 +22,21 @@ def daily(day):
 
 class TushareSourceTests(unittest.TestCase):
     @patch('qmt.sources.Tushare')
+    def test_fund_history_only(self, adapter):
+        for code in ('588170.SH', '159915.SZ'):
+            client = adapter.return_value
+            client.yearly.return_value = [dict(daily(DAYS[0]), ts_code=code)]
+            result = sources.history('tushare', code, *DAYS)
+            self.assertEqual(result['endpoint'], 'fund_daily')
+            self.assertEqual(client.yearly.call_args.args[:4], ('fund_daily', code, *DAYS))
+            client.reset_mock()
+            with self.assertRaises(AppError):
+                sources.history('tushare', code, *DAYS, adjustment='qfq')
+            with self.assertRaises(AppError):
+                sources.snapshot('tushare', code, DAYS[0])
+            client.yearly.assert_not_called()
+
+    @patch('qmt.sources.Tushare')
     def test_history_sorted_raw_contract_and_dated_close(self, adapter):
         client = adapter.return_value
         client.yearly.return_value = [daily(day) for day in reversed(DAYS)]

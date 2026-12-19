@@ -1,5 +1,7 @@
 # NKG 价值投资日课
 
+问「截至 2025-12-31，按缠论看 588170.SH 日周线的中枢、背驰和二三类买卖点」时，走[日周线结构复核](skills/market-session-research/references/chanlun.md)。直接查询项目行情，也能离线读取指定文件。
+
 直接问「这条新闻和这家公司有关系吗？」会先核对消息、业务往来和利润来源。追问「那买什么？」只比较这个主题里最相关的几家，说明为什么选它们，或者为什么先留现金。问「这只股票现在贵吗？」才深入算企业价值，反推现价要求的利润。普通问题直接在对话里回答，不读账户，不自动生成报告。
 
 问分红时用[红利研究](skills/dividend-stock-research/SKILL.md)，股息门槛与企业估值分开。问 [ETF](skills/market-session-research/references/data-sources.md#etf) 时看指数、重叠、费用、跟踪和折溢价。要保留结果可以直接说「保存为 Markdown」或「生成网页」，不会顺带启动日课。

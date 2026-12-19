@@ -18,7 +18,11 @@ from .market import Tushare
 _OHLC = ('open', 'high', 'low', 'close')
 
 
-def _instrument(source, symbol, currency):
+def _cn_fund(symbol):
+    return bool(re.fullmatch(r'5[0-9]{5}\.SH|1[56][0-9]{4}\.SZ', symbol))
+
+
+def _instrument(source, symbol, currency, *, for_history=False):
     if source not in ('tushare', 'futu') or not isinstance(symbol, str):
         raise AppError('请指定 tushare 或 futu 以及单个证券代码。')
     symbol = symbol.upper()
@@ -35,9 +39,8 @@ def _instrument(source, symbol, currency):
         number, exchange = m.groups()
         equity = {'SH': ('60', '688', '689'), 'SZ': ('00', '30'),
                   'BJ': ('43', '82', '83', '87', '88', '92')}[exchange]
-        fund = {'SH': ('5',), 'SZ': ('15', '16'), 'BJ': ()}[exchange]
-        if (source == 'futu' and exchange == 'BJ') or not number.startswith(
-                equity + (fund if source == 'futu' else ())):
+        fund = (source == 'futu' or for_history) and _cn_fund(symbol)
+        if (source == 'futu' and exchange == 'BJ') or not (number.startswith(equity) or fund):
             raise AppError('该来源不支持此类内地证券；不以其他行情代替。')
         if currency not in (None, 'CNY'):
             raise AppError('内地 A 股/人民币基金币种应为 CNY。')
@@ -73,8 +76,10 @@ def _bar(symbol, day, row, volume_key, multiplier=Decimal(1)):
 
 def _tushare_bars(symbol, start, end, adjustment):
     client = Tushare()
-    rows = client.yearly('daily', symbol, start, end, 'ts_code,trade_date,open,high,low,close,vol')
-    endpoint = 'daily'
+    endpoint = 'fund_daily' if _cn_fund(symbol) else 'daily'
+    if endpoint == 'fund_daily' and adjustment != 'none':
+        raise AppError('Tushare 场内基金日线仅支持未复权，不能套用股票复权因子。')
+    rows = client.yearly(endpoint, symbol, start, end, 'ts_code,trade_date,open,high,low,close,vol')
     factors = {}
     base = Decimal(1)
     if rows and adjustment != 'none':
@@ -206,7 +211,7 @@ def _futu(op, code, symbol, market, **options):
 
 def history(source, symbol, start, end, adjustment='none', *, currency=None):
     """Return chronological daily OHLC. Missing sessions are not synthesized."""
-    symbol, market, currency, code = _instrument(source, symbol, currency)
+    symbol, market, currency, code = _instrument(source, symbol, currency, for_history=True)
     if date_key(start) > date_key(end) or adjustment not in ('none', 'qfq', 'hfq'):
         raise AppError('请核对起止日期及复权方式（none/qfq/hfq）。')
     if source == 'tushare':
