@@ -69,9 +69,11 @@ def _bar(symbol, day, row, volume_key, multiplier=Decimal(1)):
     prices = {key: dec(row.get(key), positive=True) for key in _OHLC}
     if not prices['low'] <= min(prices['open'], prices['close']) <= max(prices['open'], prices['close']) <= prices['high']:
         raise AppError('日线 OHLC 高低价关系异常。')
+    value = row.get('amount' if volume_key == 'vol' else 'turnover')
     return {'symbol': symbol, 'trade_date': date_key(day),
             **{k: str(v * multiplier) for k, v in prices.items()},
-            'volume': str(dec(row.get(volume_key)))}
+            'volume': str(dec(row[volume_key])) if row.get(volume_key) is not None else None,
+            **({'amount': str(dec(value))} if value is not None else {})}
 
 
 def _tushare_bars(symbol, start, end, adjustment):
@@ -79,7 +81,7 @@ def _tushare_bars(symbol, start, end, adjustment):
     endpoint = 'fund_daily' if _cn_fund(symbol) else 'daily'
     if endpoint == 'fund_daily' and adjustment != 'none':
         raise AppError('Tushare 场内基金日线仅支持未复权，不能套用股票复权因子。')
-    rows = client.yearly(endpoint, symbol, start, end, 'ts_code,trade_date,open,high,low,close,vol')
+    rows = client.yearly(endpoint, symbol, start, end, 'ts_code,trade_date,open,high,low,close,vol,amount')
     factors = {}
     base = Decimal(1)
     if rows and adjustment != 'none':
@@ -209,7 +211,7 @@ def _futu(op, code, symbol, market, **options):
         raise AppError('富途 SDK 超时或未返回可用数据；请检查本机 OpenD。') from None
 
 
-def history(source, symbol, start, end, adjustment='none', *, currency=None):
+def history(source, symbol, start, end, adjustment='none', *, currency=None, deduplicate=False):
     """Return chronological daily OHLC. Missing sessions are not synthesized."""
     symbol, market, currency, code = _instrument(source, symbol, currency, for_history=True)
     if date_key(start) > date_key(end) or adjustment not in ('none', 'qfq', 'hfq'):
@@ -223,10 +225,14 @@ def history(source, symbol, start, end, adjustment='none', *, currency=None):
     bars.sort(key=lambda row: row['trade_date'])
     if not bars:
         raise AppError('指定证券在请求区间没有日线，不补价、不切换来源。')
+    if deduplicate:
+        # Identical rows can overlap across provider pages. Never choose between conflicts.
+        bars = [row for i, row in enumerate(bars) if not i or row != bars[i-1]]
     days = [bar['trade_date'] for bar in bars]
     if days[0] < start or days[-1] > end or len(days) != len(set(days)):
         raise AppError('返回的日线日期超出请求区间或重复。')
     return {**_metadata(source, symbol, market, currency, adjustment, endpoint, unit),
+            'amount_unit': 'thousand_CNY' if source == 'tushare' else currency,
             'start': start, 'end': end, 'bars': bars}
 
 

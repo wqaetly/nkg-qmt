@@ -33,7 +33,7 @@ python -m qmt.sources history --source futu --symbol US.AAPL --currency USD --st
 
 **Python/文件契约**：程序入口先 `from qmt.config import load_env; load_env()`；再调用 `qmt.sources.history(source, symbol, start, end, adjustment='none', *, currency=None)` 或 `qmt.sources.snapshot(source, symbol, date=None, *, currency=None)`，失败抛 `AppError`。两者输出包含 `source,endpoint,symbol,market,currency,currency_basis,adjustment,fetched_at,volume_unit`，不保存 API URL 的认证参数。另有：
 
-- `history`：`start,end,bars[]`。每行 `{symbol,trade_date,open,high,low,close,volume}`；日期为当地 `YYYYMMDD`，闭区间，升序不重复，价格和原始量为十进制字符串。两源均显式选择日线、不用盘前盘后；不补缺失交易日，不保证区间内逐日可交易。Tushare [daily](https://tushare.pro/document/2?doc_id=27) 和 `fund_daily` 量为手 (`lots`)，富途现货量为股/份 (`shares`)。`none` 为未复权；Tushare 前复权 `qfq=原价×当日因子/区间最后有日线日的因子`，后复权 `hfq=原价×当日因子`，因子来自 [adj_factor](https://tushare.pro/document/2?doc_id=28)，量不调整。OpenD 使用 SDK 自身的 `AuType.NONE/QFQ/HFQ`；不同来源、复权算法、基准日不可直接混用。
+- `history`：`start,end,bars[]`。每行 `{symbol,trade_date,open,high,low,close,volume,amount?}`；日期为当地 `YYYYMMDD`，闭区间，升序不重复，价格和原始量为十进制字符串。两源均显式选择日线、不用盘前盘后；不补缺失交易日，不保证区间内逐日可交易。Tushare [daily](https://tushare.pro/document/2?doc_id=27) 和 `fund_daily` 量为手 (`lots`)，富途现货量为股/份 (`shares`)。`none` 为未复权；Tushare 前复权 `qfq=原价×当日因子/区间最后有日线日的因子`，后复权 `hfq=原价×当日因子`，因子来自 [adj_factor](https://tushare.pro/document/2?doc_id=28)，量不调整。OpenD 使用 SDK 自身的 `AuType.NONE/QFQ/HFQ`；不同来源、复权算法、基准日不可直接混用。
 - `snapshot`：`quote_kind,trade_date,quote_at,price,volume`。Tushare 不带日期时取 [rt_k](https://tushare.pro/document/2?doc_id=372) 最新价和 `trade_time`（量为股），不会自动退回昨收；带 `--date` 时只取该日 `daily` 实际收盘价，`quote_kind=daily_close,quote_at=null`，不能推断当日几点已发布。富途不接受快照日期；使用 `last_price,update_time`，明确剔除停牌或停牌状态未知。实时两源均要求正价、正成交量和完整交易所本地报价时间，`quote_kind=snapshot`；Tushare 不提供单独停牌状态。美股时间按美东含夏令时，系统无 IANA 数据时需 `tzdata`。盘前盘后、休市、延时报价或权限受限时都可能看到旧价格。核对 **quote_at / trade_date** 与市场交易日历、时段和所需时点；`fetched_at` 是本机获取时间，既不证明报价新鲜也不代表可按该价成交。
 - **纸账本成交/复核**：只消费单证券、单币种的 `history`，要求 `adjustment=none`、实际目标日 `trade_date`、`volume>0`、完整 OHLC，核对 `source/endpoint` 与行情身份。不要拿调整价、搜索结果、快照最新价或尚未收市的当天 K 线充当已完成日线。区间内缺一日即为该日无可用报价；不能据此证明整市休市或自动顺延成交。跨除权日的未复权价差不等于含分红的总回报。
 
@@ -77,6 +77,17 @@ python -m qmt.sources history --source futu --symbol US.AAPL --currency USD --st
 - 分红除权数据不是完整公告事件表。实测中国神华 2017 年分红合并了普通与特别股息，不能把一次性特别股息外推为长期股息率。提案、已批准、已实施、除权、到账分别核验。
 - 估值历史分位需要真实一致口径历史序列；盈利负数的 PE 不能直接排序成便宜。过去财报修订值不能自动用于“当时可知”分析。
 - Tushare 与 Fuyao 不可仅替换 base URL：认证、参数、单位、字段与能力均不同。Fuyao 目前只验证了数据能力，不是下单通道。
+
+## 缠论图的量额单位
+
+| 来源 | 原始量 | 原始额 | 处理 |
+| --- | --- | --- | --- |
+| Tushare [daily](https://tushare.pro/document/2?doc_id=27)、[fund_daily](https://tushare.pro/document/2?doc_id=127) | 手 | 千元 | 量乘 100，额乘 1000 |
+| Tushare [stk_mins](https://tushare.pro/document/2?doc_id=370)、[etf_mins](https://tushare.pro/document/2?doc_id=387) | 股或份 | 元 | 取近 30 个自然日内五分钟，不再乘倍数，单独权限 |
+| 富途 [request_history_kline](https://openapi.futunn.com/futu-api-doc/quote/request-history-kline.html) 内地日线 | 股或份 | turnover，元 | 原单位，缺字段不补 |
+| 新浪公开 CN_MarketData.getKLineData 五分钟 | 股或份 | 无 | 显式指定才取，核量差，保留缺额 |
+
+[图表用法](chanlun.md#生成本地交互图)说明聚合边界与权限处理。金额和成交量缺失不等同于零。项目按原单位保留 history 记录，在缠论入口归一。默认 Tushare 代码查询由 chan_history 逐年核实上市起日线、交易日历和复权因子，股票核对 dividend，ETF 核对 fund_div 及经公告证实的拆分。图中历史量按拆分和送转后的份额比较，现金分红不改量，成交额保留实际元。
 
 ## ETF
 

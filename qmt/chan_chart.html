@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>缠论结构复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172e43;background:#eff3f7;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit}button{cursor:pointer;color:inherit;border:none;background:transparent;border-radius:6px;padding:6px 11px;white-space:nowrap}
+button:hover{background:#e7eff5}button:focus-visible{outline:2px solid #4681ec}b,strong{font-weight:650}
+header{background:#102d42;color:white}main,.wrap{max-width:1620px;padding:0 3vw;margin:auto}
+.wrap,.flex,.tabs,.legend,.stats,.readout{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wrap{height:62px}.brand{letter-spacing:2px;font-size:16px}.brand:before{content:"";display:inline-block;width:5px;height:17px;background:#40d1be;margin-right:10px;vertical-align:-2px;box-shadow:7px -4px 0 -1px #91e7df;transform:skew(-13deg);margin-right:17px}
+.right{margin-left:auto}header span{color:#bfd2df;font-size:12px}h1{font:700 26px/1.3 "Segoe UI",sans-serif;letter-spacing:.2px;margin:0}h2{font-size:15px;margin:0 0 12px}
+small,.dim,footer{color:#5e7386;font-size:12px}.stats{padding:18px 0;gap:3vw}
+.stats>div{display:grid;gap:1px}.stats b{font-size:19px;line-height:1.35}.stats small{font-size:12px}
+.badge{color:#09675f;background:#d8f1ed;font-weight:600;border-radius:5px;padding:3px 8px;font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:15px;align-items:start}
+article,aside{background:#fff;border:1px solid #dfe6ee;border-radius:13px;overflow:hidden;box-shadow:0 2px 3px #16273704}
+.tabs{border-bottom:1px solid #e5ebef;gap:3px;padding:10px 13px;font-size:13px}.tabs .sel{background:#173f59;color:white}
+.tabs .empty{color:#8997a3;text-decoration:underline dotted}.legend{padding:9px 17px 4px;gap:13px;line-height:1.4;font-size:12px}
+.legend label{cursor:pointer}.legend input{vertical-align:-2px;margin:0 4px 0 0;accent-color:#2c6484}
+.readout{font-size:12px;gap:12px;padding:7px 17px;color:#526b7b;min-height:34px}
+canvas{display:block;width:100%;height:clamp(500px,63vh,820px);touch-action:none;cursor:crosshair}
+.hint{padding:9px 16px;font-size:12px;border-top:1px solid #e6ebef;color:#607588}
+aside section{padding:15px 17px;border-bottom:1px solid #e5ebef}aside section:last-child{border:0}
+.line{display:flex;justify-content:space-between;align-items:center;margin:6px 0;gap:4px}
+.range{background:#f1f6fb;padding:9px 11px;border-radius:8px}.range b{font-size:16px}
+#events{max-height:212px;overflow:auto}#events button{text-align:left;white-space:normal;display:block;padding:9px 8px;width:100%;line-height:1.55;border-top:1px solid #e8edf2;font-size:13px}
+#events button:hover{background:#eef6fa}#events b{margin-right:8px}#events small{display:block}
+#notice{background:#fffaed;color:#805216;padding:9px 14px;border-radius:8px;margin:12px 0;font-size:12px}
+footer{margin:12px 0 24px}#blank{padding:80px 20px;text-align:center}
+@media(max-width:980px){.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr}aside section:last-child{grid-column:1/-1}.stats{gap:18px}canvas{height:550px}}
+@media(max-width:610px){main,.wrap{padding:0 10px}.wrap{height:49px}.brand{font-size:14px}.stats{gap:10px 18px;padding:12px 1px}.stats>div:first-child{width:100%;display:flex;align-items:center;gap:12px}.stats b{font-size:15px}h1{font-size:21px}.stats>div:nth-child(5){display:none}.tabs{padding:7px 6px;gap:2px}.tabs button:nth-child(7){margin-right:12px}.tabs .right{margin-left:0}.tabs button{font-size:12px;padding:5px 7px}.legend,.readout{gap:6px 10px;padding:6px 9px}.readout{font-size:11px;min-height:55px}.legend{font-size:11px}canvas{height:490px}aside{display:block}.hint{font-size:11px}.hideSmall{display:none}}
+#plan{display:grid;grid-template-columns:1.08fr 1fr 1fr;gap:14px;margin-bottom:14px}
+#plan[hidden],#key[hidden]{display:none}
+.view,.level{border:1px solid #dce5ee;border-radius:12px;padding:13px 18px;background:#fff;font-size:13px}
+.view{background:#163b54;color:white;border:0}.view small{color:#c8e2ef}.view h2{font-size:21px;margin:2px 0}.view>div{margin-bottom:5px}
+.level{position:relative}.level b{letter-spacing:.5px}.level p{margin:4px 0 0;color:#344f62;line-height:1.5}.price{font-weight:700;font-size:22px}.price span{margin-left:12px;font-size:13px;font-weight:500}
+.buy .price,.buy b{color:#bb3e43}.sell .price,.sell b{color:#00776b}
+#key{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:#617684;padding:5px 17px}
+#events{max-height:325px}.source{overflow-wrap:anywhere;font:11px/1.6 Consolas,monospace}
+#events button{padding:9px 3px}.stats{gap:2.6vw}.stats b{font-size:18px}
+canvas{height:clamp(485px,55vh,730px)}
+@media(max-width:810px){#plan{grid-template-columns:1fr 1fr;gap:8px}.view{grid-column:1/-1}.view,.level{padding:10px 12px}.view h2{font-size:18px}.price span{display:block;margin:0;font-size:12px}.price{font-size:19px}.level p{font-size:12px}.stats{gap:9px 15px}.stats b{font-size:15px}#key{padding:6px 10px;gap:5px 12px}.stats>div:nth-child(5){display:grid}.stats>div:nth-child(6){display:none}.stats>div:first-child small{font-size:11px}.level{min-width:0}.level small{font-size:11px}.view>div{margin:0}.view small{display:block}.view h2{margin:0}.wrap{gap:8px}.wrap span:nth-child(2){display:none}}
+#plan.holding{grid-template-columns:1.18fr repeat(3,1fr)}
+.risk b,.risk .price{color:#995609}
+.audit{background:white;margin-top:14px;padding:16px;border-radius:12px}
+.audit summary{font-weight:650;cursor:pointer}.checks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.checks section{padding:10px;background:#f4f8fc;border-radius:9px;font-size:12px}.checks p{margin:6px 0}
+#scope{margin-left:auto;color:#526b7b;font-size:12px}
+@media(max-width:1110px){#plan.holding,.checks{grid-template-columns:1fr 1fr}#plan.holding .view{grid-column:auto}}
+@media(max-width:610px){.checks{grid-template-columns:1fr}#plan.holding .view{grid-column:1/-1}#plan.holding .risk{grid-column:1/-1}#plan.holding .risk .price{display:inline;margin-left:10px;font-size:16px}#plan.holding .risk span{display:inline;margin-left:5px}#plan.holding .risk small{display:block}.stats>div:first-child{display:grid;gap:0}h1{font-size:17px}#scope{display:none}.tabs button{padding:5px 6px}.tabs button:nth-child(7){margin:0}}
+</style>
+<header><div class="wrap"><b class="brand">缠论结构复核</b><span>CZSC 1.0.3</span><span class="right" id="stamp"></span></div></header>
+<main>
+<div class="stats" id="stats"></div>
+<div id="plan"></div><div class="grid"><article>
+<div class="tabs" id="tabs"></div>
+<div class="legend" id="options"></div>
+<div id="key"></div><div class="readout" id="read"></div>
+<canvas id="chart" aria-label="K 线、笔、中枢、成交量和 MACD 联动图" tabindex="0"></canvas>
+<div id="blank" hidden></div>
+<div class="hint" id="hint"></div>
+</article><aside>
+<section id="levels"></section>
+<section><h2>信号与结构 <small>　点击定位确认日</small></h2><div id="events"></div></section>
+<section id="flow"></section>
+</aside></div><details class="audit" open><summary>原生信号核对 · 当前笔数与起算门槛</summary><p id="pivotAudit" class="dim"></p><div id="checks" class="checks"></div></details><div id="notice"></div>
+<footer id="footer"></footer>
+</main>
+<script type="application/json" id="data">__PAYLOAD__</script>
+<script>
+'use strict';
+(async function(){
+const $=id=>document.getElementById(id);
+let report=JSON.parse($('data').textContent);
+if(report.gzip){
+ const bytes=Uint8Array.from(atob(report.gzip),c=>c.charCodeAt(0));
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+ report=JSON.parse(await new Response(stream).text())
+}
+const cv=$('chart'),ctx=cv.getContext('2d'),frames=['日线'];
+const up='#d4484e',down='#008976',ink='#163c67',blue='#2865bf',gold='#b66911',muted='#647c91',purple='#8154b1';
+let markerBoxes=[],name,period,bars,idx,span,end,cursor=null,drag,geom;
+const esc=s=>String(s??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const date=t=>t?t.slice(0,4)+'-'+t.slice(4,6)+'-'+t.slice(6):'—',
+short=t=>t?date(t).slice(5):'—',fmt=(x,n=3)=>x==null?'—':Number(x).toFixed(n),
+qty=x=>x==null?'缺失':Math.abs(x)>=1e8?fmt(x/1e8,2)+' 亿':Math.abs(x)>=1e4?fmt(x/1e4,2)+' 万':Number(x).toLocaleString('zh-CN'),
+clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+const opts={'分型':true,'确认笔 ━':true,'末笔 ┄':true,'中枢':true,'买卖点':true,'失效位':true};
+if(report.成本!=null)opts['成本']=true;
+for(const k in opts){
+ const l=document.createElement('label'),c=document.createElement('input');
+ c.type='checkbox';c.checked=true;c.onchange=()=>{opts[k]=c.checked;draw()};l.append(c,k);$('options').append(l)
+}
+const button=(label,fn,cls='')=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=cls;return b};
+for(let k of frames)$('tabs').append(button(k,()=>switchTo(k),report[k].根数?'':'empty'));
+$('tabs').append(button('−',()=>zoom(1.3),'right'),button('＋',()=>zoom(.75)),button('半年',()=>windowBars(120)),button('一年',()=>windowBars(245)),button('全览',()=>{span=end=bars.length;cursor=null;draw()}),button('复位',()=>switchTo(name)));
+const scope=document.createElement('span');scope.id='scope';$('tabs').append(scope);
+function windowBars(n){end=bars.length;span=Math.min(n,end);cursor=null;draw()}
+$('stamp').textContent='截至 '+report.截止.slice(0,16).replace('T',' ')+' · 上海';
+const title=[report.证券==='588170.SH'?'科创半导体ETF华夏':report.名称,report.证券].filter(Boolean).join('  ');document.title=title+' · 缠论结构复核';
+function locate(t){
+ const i=bars.findIndex(a=>a.known>=t);
+ if(i<0)return;
+ end=clamp(i+Math.ceil(span*.55),span,bars.length);cursor={i};draw()
+}
+function renderPlan(){
+ const plan=period.预案,hold=period.持仓;
+ $('plan').classList.toggle('holding',!!hold);
+ $('plan').hidden=!plan;$('key').hidden=!plan;
+ if(!plan)return;
+ const signed=(n,d)=>n==null?'—':(n>0?'+':'')+fmt(n,d);
+ const waiting=period.待确认?.map(e=>e.代码).join(' / ')||'无';
+ const expired=(period.信号记录||[]).filter(s=>s.失效日===period.行情截止).map(s=>s.代码);
+ const current=plan.当日信号.join(' / ')||'无';
+ const vol=period.原生背景?.find(s=>s.函数.startsWith('vol_'));
+ const volume=vol&&vol.标签!=='其他'?vol.值.split('_').slice(0,2).join(' · '):period.缺量根数?'存在缺量，量柱信号停用':'无量柱信号';
+ const desc=(title,ref,cls)=>'<div class="level '+cls+'"><b>'+title+'</b>'+
+  (ref?'<div class="price">'+fmt(ref.价格)+'<span>'+signed(ref.价差,3)+' 元　'+signed(ref.百分比,2)+'%</span></div><small>'+esc(ref.依据)+'</small><p>'+ref.触发+'。'+ref.失效+'。</p>':plan.建议==='暂停判断'?'<p>待行情口径核实，不设价位。</p>':'<p>暂无可独立采用的结构位，不设价。</p>')+'</div>';
+ $('plan').innerHTML='<div class="view"><small>收盘复核　·　'+date(period.行情截止)+'</small><h2>'+(hold?.建议||plan.建议)+'</h2><div>'+esc(plan.依据)+(expired.length?' 今日失效 '+expired.join(' / ')+'。':'')+'</div><small>当日确认 '+current+'　/　末笔待确认 '+waiting+'<br> '+volume+'　·　较前五日均量 '+fmt(period.量价?.相对前五根均量,2)+' 倍</small></div>'+
+  (hold?desc('补仓复核',hold.补仓,'buy')+desc('止盈复核',hold.止盈,'sell')+desc('原仓风险',hold.风险复核,'risk'):
+  desc('回踩买入观察',plan.买入观察,'buy')+desc('遇阻减仓观察',plan.减仓观察,'sell'));
+ const audit=period.预热核对||[];
+ const auditText=period.均线拦截||[];
+ const pivots=audit.find(x=>x.di===1&&x.函数?.endsWith('230320'))?.均线核对?.slice(-2);
+ if(pivots?.length){
+  const labels=['末笔起点','末笔终点'];
+  $('pivotAudit').innerHTML='<b>可撤回末笔 · 转折日均线对照</b>　'+pivots.map((p,i)=>
+   labels[i]+' '+date(p.转折日)+'　SMA21 '+fmt(p.转折日SMA21,4)+' / SMA34 '+fmt(p.转折日SMA34,4)).join('　｜　')+
+   '<br>原生函数按分型内原始 K 线取样，日期可与转折日不同。展开下方条目核对。';
+ }
+ $('checks').parentElement.querySelector('summary').textContent='原生信号核对 · 当前笔数与起算门槛'+
+   (auditText.length?' · 已排除均线不足的历史信号 '+auditText.map(e=>date(e.日期)+' '+e.标签).join('、'):'');
+ function smaDetail(row,tail){
+  if(!row.均线核对?.length&&!tail.均线核对?.length)return '';
+  const size=row.函数.endsWith('230320')?21:34;
+  const detail=(label,x)=>'<br><b>'+label+'</b>'+x.均线核对.map(p=>
+   '<br>'+p.位置+' · '+date(p.取样日)+'　'+fmt(p.均线,4)+
+   (p.转折日!==p.取样日?'<br>转折日对照 '+date(p.转折日)+'　'+fmt(p.转折日均线,4):'')).join('');
+  return '<details><summary>SMA'+size+' · 取样日与转折日</summary>'+
+   '<small>按分型内倒数第'+(size===21?'二':'一')+'根原始 K 线取样。空值不采纳。'+detail('前笔',row)+detail('末笔',tail)+'</small></details>'
+ }
+ $('checks').innerHTML=['B1','B2','B3','S1','S2','S3'].map(code=>{
+  const rows=audit.filter(x=>x.代码===code),last=period.信号记录?.filter(x=>x.代码===code).at(-1);
+  const status=period.待确认?.some(x=>x.代码===code)?'末笔待确认':last?last.状态+' · '+date(last.首次确认):'尚无确认';
+  return '<section><b>'+code+'　'+status+'</b>'+rows.filter(x=>x.di===2).map(row=>{
+    const tail=rows.find(x=>x.di===1&&x.函数===row.函数);
+    const note=(tag,x)=>tag+' '+x.实际笔数+'/'+x.需要笔数+' 笔 · '+(x.笔数足够?'笔数够，':'')+esc(x.原因);
+    return '<p><strong>'+esc(row.函数.split('_').at(-1))+'</strong> '+esc(row.规则)+'<br>'+note('前笔',row)+'<br>'+note('末笔',tail)+'</p>'+smaDetail(row,tail)
+  }).join('')+(rows[0]?.di?'':esc(rows[0]?.原因))+'</section>'
+ }).join('');
+ $('key').innerHTML='<b style="color:'+up+'">▲ B1 / B2 / B3 买</b><b style="color:'+down+'">▼ S1 / S2 / S3 卖</b><span>灰色 · 历史或失效</span><span>虚线 · 待确认笔</span><span>按确认日定位，次交易日再复核</span>'
+}
+function renderEvents(){
+ $('events').replaceChildren();
+ const timeline=[...period.事件,...period.笔端点.map(p=>({类型:p.分型+'分型 · 笔端',发生:p.转折,首次确认:p.首次采用,价格:p.价格}))].sort((p,q)=>q.首次确认.localeCompare(p.首次确认));
+ const records=[...(period.信号记录||[])].reverse();
+ const pending=period.待确认||[];
+ for(const e of [...records.filter(s=>s.状态==='当日确认'),...pending,...records.filter(s=>s.状态!=='当日确认'),...timeline]){
+  const buy=e.代码?.startsWith('B'),isNew=e.状态==='当日确认',active=e.首次确认||bars.at(-1).known;
+  const b=button('',()=>{if(span>245)span=Math.min(120,bars.length);locate(active);$('read').scrollIntoView({block:'nearest'});});
+  b.dataset.day=active;
+  const color=e.代码?(isNew?(buy?up:down):e.状态?muted:purple):ink;
+  const detail=e.代码?'<small>转折 '+date(e.发生)+' · '+fmt(e.价格)+' 元<br>'+
+   (e.首次确认?'确认 '+date(e.首次确认)+' · 收 '+fmt(e.确认收盘):'末笔未定，不能作为确认信号')+
+   (e.确认日原价&&Math.abs(e.确认日原价-e.确认收盘)>1e-8?'<br>当时原价 · 转折 '+fmt(e.转折日原价)+' / 确认收 '+fmt(e.确认日原价):'')+
+   (e.失效日?'<br>失效 '+date(e.失效日):e.失效条件?'<br>'+e.失效条件+'则失效':'')+'</small>'+
+   '<small class="source">'+e.证据.map(r=>esc(r.函数)+' · '+esc(r.值.split('_').slice(0,2).join(' '))).join('<br>')+'</small>':
+   '<small>转折 '+date(e.发生)+' · 确认 '+date(e.首次确认)+'</small>';
+  b.innerHTML='<b style="color:'+color+'">'+(e.代码?(buy?'▲ ':'▼ ')+e.代码+' ':'')+e.类型+'</b>'+(e.代码?(e.状态||'待确认'):fmt(e.价格))+detail;
+  $('events').append(b)
+ }
+ if(!timeline.length&&!records.length)$('events').textContent=period.结构错误||'尚无已确认事件';
+}
+function switchTo(k){
+ name=k;period=report[k];bars=period.K线.map(b=>({...b,...Object.fromEntries(['o','h','l','c','v','a'].map(f=>[f,b[f]==null?null:+b[f]]))}));
+ idx=new Map(bars.map((b,i)=>[b.t,i]));end=bars.length;span=Math.min(end,120);cursor=null;
+ Array.from($('tabs').children).forEach((b,i)=>b.classList.toggle('sel',frames[i]===k));
+ const a=bars.at(-1),v=period.量价,z=period.最近中枢定位,u=period.量额单位[0],change=bars.length>1?(a.c/bars.at(-2).c-1)*100:null;
+ const item=(l,x)=>'<div><small>'+l+'</small><b>'+x+'</b></div>';
+ $('stats').innerHTML='<div><h1>'+esc(title)+'</h1><small>'+esc(period.来源)+' · '+esc(period.接口)+' · '+({none:'未复权',qfq:'前复权',hfq:'后复权'}[report.复权])+'</small></div>'+
+ item(k+'收盘',fmt(a?.c))+item('涨跌幅',change==null?'—':'<span style="color:'+(change>=0?up:down)+'">'+(change>0?'+':'')+fmt(change,2)+'%</span>')+
+ (report.成本!=null?item('参考成本',fmt(report.成本)):'')+item('成交量 / '+u,qty(a?.v))+item('成交额 / 元',qty(a?.a))+item('已确认笔',period.已采用笔数+' <small>/ '+end+' 根 K</small>');
+ renderPlan();
+ $('levels').innerHTML='<h2>中枢定位　<span class="badge">'+(z?z.位置:'未确认')+'</span></h2>'+
+ (z?'<div class="range">'+[['上沿',z.上沿],['中轴',z.中轴],['下沿',z.下沿]].map(([l,x])=>'<div class="line">'+l+'<b>'+fmt(x,l==='中轴'?4:3)+'</b></div>').join('')+'</div><p>'+(z.位置==='下方'?'潜在压力看下沿，距收盘 '+fmt(-z.收盘减下沿):z.位置==='上方'?'潜在支撑看上沿，距收盘 '+fmt(z.收盘减上沿):'下沿支撑参考距收盘 '+fmt(z.收盘减下沿)+'，上沿压力参考距收盘 '+fmt(-z.收盘减上沿))+'</p><small>首笔起点 '+date(z.起点)+'<br>成形确认 '+date(z.成形确认)+' · CZSC</small>':'<small>'+esc(period.状态)+'，暂无可定位的三笔中枢。</small>');
+ renderEvents();
+ $('flow').innerHTML='<h2>量价核对</h2><div class="line">前五根均量 <b>'+qty(v?.前五根均量)+'</b></div><div class="line">本根 / 前五根均量 <b>'+fmt(v?.相对前五根均量,2)+'</b></div><div class="line">额 / 量（元）<b>'+fmt(v?.成交均价)+'</b></div><small>'+date(bars[0]?.t)+' 至 '+date(a?.t)+'<br>最新一根可知于 '+date(a?.known)+'</small>';
+ const q=report.量额核对;
+ $('notice').textContent=(report.合成样本?'合成样本 · ':'')+report.复权提示+'。'+(report.开盘跳空超三成.length?'开盘跳空超过 30%：'+report.开盘跳空超三成.join('、')+'，请核对拆分及除权。':'')+
+ (period.预案?'B/S 来自 CZSC 原生辅助信号，不等于严格递归买卖点。观察价来自最近笔端及中枢边界，成本仅用于对照和筛除亏损止盈位。原仓风险位只反映结构，不代表可承受亏损或必须等到该价。'+period.预案.执行:'本周期只展示结构，预案仅看日线。')+
+ (q?' 分钟合计减日线：量差 '+qty(q.分钟量减日量)+u+'，额差 '+qty(q.分钟额减日额)+'。':'');
+ $('footer').textContent=(report.上市日?'上市 '+date(report.上市日)+' · 全天停牌 '+report.全天停牌.length+' 日 · 权益 '+report.权益事件.map(e=>date(e.日期)+(e.份额倍数!=1?' ×'+e.份额倍数:' 派'+e.每份现金)).join(' / ')+'。':'')+report.边界+'。实线按转折连接，等后继笔出现才采用。阴影回溯历史区间。灰色历史标记不延续为操作建议。';
+ $('hint').textContent='滚轮或双指缩放 · 拖动平移 · 左右键逐根查看 · 点时间线定位 · 密集标记缩为方点　'+(period.末笔?'虚线末笔尚可撤回':'暂无可撤回末笔');
+ $('blank').hidden=!!end;$('blank').textContent=period.状态;cv.style.display=end?'block':'none';$('read').replaceChildren();draw()
+}
+function line(x1,y1,x2,y2,c,w=1,d=[]){
+ ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(d);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([])
+}
+function fill(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function label(s,x,y,c=muted,a='left',size=11){
+ ctx.font=size+'px "Segoe UI","Microsoft YaHei",sans-serif';ctx.textAlign=a;ctx.textBaseline='middle';ctx.fillStyle=c;ctx.fillText(s,x,y)
+}
+function tag(s,x,y,bg,fg='#fff'){
+ const w=Array.from(s).reduce((a,c)=>a+(c.charCodeAt(0)>127?12:6.6),10);
+ fill(x,y-9,w,18,bg);label(s,x+5,y,fg);return w
+}
+function draw(){
+ if(!bars?.length||!cv.clientWidth)return;
+ const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ const small=W<600,L=small?6:14,R=W-(small?57:78),T=18,B=Math.floor(H*.59),V=B+31,E=Math.floor(H*.76),M=E+34,D=H-29;
+ scope.textContent='显示 '+span+' / '+bars.length+' 日';
+ const start=end-span,vis=bars.slice(start,end),step=(R-L)/span,x=i=>L+(i-start+.5)*step;
+ const lows=vis.map(b=>b.l),highs=vis.map(b=>b.h),zone=period.最近中枢定位;
+ if(report.成本!=null&&opts.成本){lows.push(+report.成本);highs.push(+report.成本)}
+ const min=Math.min(...lows),max=Math.max(...highs),pad=Math.max((max-min)*.11,max*.003),lo=min-pad,hi=max+pad;
+ const y=v=>B-(v-lo)*(B-T)/(hi-lo),bw=clamp(step*.63,1,16);
+ const vmax=Math.max(...vis.map(b=>b.v??0),1),peak=Math.max(...vis.flatMap(b=>[Math.abs(b.macd),Math.abs(b.dif),Math.abs(b.dea)]),1e-9),my=v=>(M+D)/2-v*(D-M)/2/peak;
+ geom={L,R,start,step,T,B,lo,hi};
+ for(let i=0;i<=5;i++){let value=lo+(hi-lo)*i/5;line(L,y(value),R,y(value),'#e9eff5');label(fmt(value),R+7,y(value))}
+ for(let i=0;i<(small?3:6);i++){let j=start+Math.round((span-1)*i/(small?2:5)),p=x(j);
+  line(p,T,p,D,'#edf1f5');label(short(bars[j].t),clamp(p,L+32,R-30),D+16,muted,'center',10)}
+ line(L,B+8,W-8,B+8,'#dbe4ee');line(L,E+9,W-8,E+9,'#dbe4ee');
+ line(L,my(0),R,my(0),'#d5e1ed');label('0',R+6,my(0));label(qty(vmax),R+5,V+5);label(fmt(peak,4),R+5,M+3);
+ ctx.save();ctx.beginPath();ctx.rect(L,T-12,R-L,B-T+18);ctx.clip();
+ const regions=new Map();
+ for(let e of period.事件)if(e.类型.startsWith('中枢'))regions.set(e.起点,e);
+ if(opts.中枢)for(let z of regions.values()){
+  const x1=x(idx.get(z.起点)),x2=x(idx.get(z.发生)),a=y(z.上沿),b=y(z.下沿),mid=y(z.中轴);
+  if(x1>R)continue;
+  fill(x1,a,x2-x1,b-a,'#197bbb17');line(x1,a,x2,a,'#4384b8');line(x1,b,x2,b,'#4384b8');line(x1,mid,x2,mid,'#4384b8',1,[4,4]);
+  if(z.起点===zone?.起点)for(let h of [a,b,mid])line(x2,h,R,h,'#81abc9',1,[3,4])
+  const first=period.事件.find(e=>e.类型==='中枢'&&e.起点===z.起点);
+  let confirm=bars.findIndex(k=>k.known===first?.首次确认);
+  if(confirm>=start&&confirm<end){line(x(confirm),a,x(confirm),b,blue,1,[3,3]);if(!small)tag('中枢确认 '+short(bars[confirm].known),clamp(x(confirm)-26,L,R-118),a-12,'#e4f1fa',ink)}
+ }
+ for(let i=start;i<end;i++){
+  let b=bars[i],c=b.c>=b.o?up:down,p=x(i);line(p,y(b.h),p,y(b.l),c,1.05);
+  fill(p-bw/2,y(Math.max(b.o,b.c)),bw,Math.max(1.25,Math.abs(y(b.o)-y(b.c))),c)
+ }
+ if(opts.分型)for(let f of period.分型){
+  const p=x(idx.get(f.时间)),dir=f.类型.includes('顶')?-1:1,h=y(f.价格)+dir*6;
+  if(!Number.isFinite(p))continue;
+  ctx.beginPath();ctx.moveTo(p-3,h+dir*4);ctx.lineTo(p+3,h+dir*4);ctx.lineTo(p,h);ctx.fillStyle='#697e94';ctx.fill()
+ }
+ if(opts['确认笔 ━'])period.笔端点.forEach((p,i,ps)=>{
+  const a=x(idx.get(p.转折)),h=y(p.价格);
+  if(i)line(x(idx.get(ps[i-1].转折)),y(ps[i-1].价格),a,h,ink,2.15);
+  ctx.beginPath();ctx.arc(a,h,3.4,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=1.7;ctx.stroke()
+ });
+ const occupied=[];
+ const tail=period.末笔;
+ if(opts['末笔 ┄']&&tail)line(x(idx.get(tail.起点)),y(tail.起价),x(idx.get(tail.终点)),y(tail.终价),purple,2.2,[6,4]);
+ if(opts.成本){let h=y(report.成本);line(L,h,R,h,gold,1.5,[8,3]);tag('成本 '+fmt(report.成本),L,h,gold);occupied.push({left:L,width:78,h})}
+ if(opts.中枢&&zone){
+  let pos=clamp(x(idx.get(zone.起点)),L,R-86),prev=-20;
+  for(let [v,n] of [[zone.上沿,'上沿'],[zone.中轴,'中轴'],[zone.下沿,'下沿']]){
+   let h=y(v);
+   if(h<T-3||h>B+3||x(idx.get(zone.起点))>R)continue;
+   if(h-prev>=19&&!occupied.some(m=>Math.abs(m.h-h)<20&&pos<m.left+m.width)){occupied.push({left:pos,width:82,h});tag(n+' '+fmt(v,n==='中轴'?4:3),pos,h,'#dceefb','#1c547e');prev=h}
+  }
+ }
+ markerBoxes=[];
+ if(opts.买卖点){
+  const groups=new Map();
+  for(const e of period.信号记录||[]){
+   const i=idx.get(e.首次确认);if(i==null||i<start||i>=end)continue;
+   if(!groups.has(i))groups.set(i,[]);groups.get(i).push(e)
+  }
+  for(const [i,events] of [...groups].reverse()){
+   const e=events[0],active=e.状态==='当日确认',buy=e.代码.startsWith('B'),p=x(i),sign=buy?1:-1;
+   const color=active?(buy?up:down):'#697d8d',anchor=y(buy?bars[i].l:bars[i].h);
+   const title=(buy?'▲ ':'▼ ')+events.map(e=>e.代码).join(' / '),width=26+14*events.length+20*(events.length-1);
+   let left=clamp(p-width/2,L+2,R-width-2),h=clamp(anchor+sign*29,T+12,B-12);
+   const slots=[0,1,-1,2,-2,3,-3,4,-4].map(k=>h+sign*24*k);
+   h=slots.find(v=>v>T+10&&v<B-10&&![...occupied,...markerBoxes].some(m=>Math.abs(v-m.h)<23&&left<m.left+m.width+4&&left+width+4>m.left));
+   if(h===undefined||(!active&&span>400)){
+    fill(p-2,anchor-2,4,4,color);markerBoxes.push({i,left:p-3,h:anchor,width:6});continue
+   }
+   line(p,anchor,left+width/2,h,color,1.15);
+   fill(left,h-10,width,20,color);label(title,left+width/2,h,'white','center',12);
+   markerBoxes.push({i,left,h,width});
+   if(opts.失效位&&active){let sy=y(e.失效位);line(L,sy,R,sy,gold,1,[5,4]);tag('失效参考 '+fmt(e.失效位),R-133,sy,gold)}
+  }
+ }
+ ctx.restore();
+ const last=bars[end-1],lastY=y(last.c);line(L,lastY,R,lastY,'#788ea7',.8,[2,5]);tag(fmt(last.c),R,lastY,last.c>=last.o?up:down);
+ for(let i=start;i<end;i++){
+  let b=bars[i],p=x(i),c=b.c>=b.o?up:down;
+  if(b.v!=null)fill(p-bw/2,E,bw,-b.v/vmax*(E-V),c+'aa');
+  fill(p-bw/2,my(0),bw,my(b.macd)-my(0),b.macd>=0?up:down);
+  if(i>start)for(let [f,col] of [['dif',blue],['dea',gold]])line(x(i-1),my(bars[i-1][f]),p,my(b[f]),col,1.6)
+ }
+ const j=clamp(cursor?.i??end-1,start,end-1),b=bars[j],p=x(j);
+ label('成交量  '+qty(b.v)+' '+period.量额单位[0]+'      成交额  '+qty(b.a)+(b.a==null?'':' 元'),L+3,B+20,ink);
+ label('MACD  12 / 26 / 9',L+3,E+22,ink);label('DIF '+fmt(b.dif,4),L+101,E+22,blue);label('DEA '+fmt(b.dea,4),L+183,E+22,gold);
+ if(!small)label('柱 '+fmt(b.macd,4),L+272,E+22,muted);
+ if(cursor){
+  line(p,T,p,D,'#375269',1,[4,3]);
+  const h=cursor.y??y(b.c);
+  if(h>=T&&h<=D)line(L,h,R,h,ink,1,[4,3]);
+  if(h>=T&&h<=B)tag(fmt(lo+(B-h)/(B-T)*(hi-lo)),R,h,ink);
+  tag(date(b.t),clamp(p-45,L,R-110),D+15,ink);
+  for(let yy of [y(b.c),my(b.dif)]){ctx.beginPath();ctx.arc(p,yy,3.2,0,7);ctx.fillStyle=blue;ctx.fill()}
+ }
+ const tip=period.笔端点.find(t=>t.转折===b.t);
+ const fx=period.分型.find(f=>f.时间===b.t);
+ const confirmed=period.事件.concat(period.信号记录||[]).filter(e=>e.首次确认===b.known).map(e=>e.类型);
+ $('read').innerHTML='<b>'+date(b.t)+'</b>'+[['开',b.o],['高',b.h],['低',b.l],['收',b.c]].map(([k,v])=>'<span>'+k+' <b>'+fmt(v)+'</b></span>').join('')+
+ (tip?'<b style="color:#265998">'+tip.分型+' · 确认 '+date(tip.首次采用)+'</b>':fx?'<b>'+fx.类型+' · 首见 '+date(fx.首次可见)+'</b>':'')+
+ (confirmed.length?'<b>本根确认 '+confirmed.join('、')+'</b>':'')
+}
+function zoom(mult,focus=.5){
+ if(!bars.length)return;
+ let n=clamp(Math.round(span*mult),Math.min(10,bars.length),bars.length);
+ end=clamp(Math.round(end+(n-span)*(1-focus)),n,bars.length);span=n;cursor=null;draw()
+}
+function fraction(x){return clamp((x-geom.L)/(geom.R-geom.L),0,1)}
+cv.onclick=e=>{
+ const m=markerBoxes.find(m=>e.offsetX>=m.left&&e.offsetX<=m.left+m.width&&Math.abs(e.offsetY-m.h)<12);
+ if(!m)return;
+ const t=bars[m.i].t;locate(t);
+ const entry=Array.from($('events').children).find(b=>b.dataset.day===t);
+ if(entry){$('events').scrollTop=entry.offsetTop-$('events').firstElementChild.offsetTop;entry.focus({preventScroll:true})}
+};
+cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.82:1.22,fraction(e.offsetX))};
+const touches=new Map();let dist=0;
+cv.onpointerdown=e=>{cursor={i:clamp(end-span+Math.floor(fraction(e.offsetX)*span),end-span,end-1),y:e.offsetY};draw();cv.setPointerCapture(e.pointerId);touches.set(e.pointerId,e.offsetX);drag={x:e.offsetX,end};if(touches.size===2)dist=Math.abs([...touches.values()][0]-e.offsetX)};
+cv.onpointermove=e=>{
+ if(touches.has(e.pointerId))touches.set(e.pointerId,e.offsetX);
+ if(touches.size===2){let [a,b]=touches.values(),d=Math.abs(a-b);if(d>15&&dist>0)zoom(dist/d,fraction((a+b)/2));dist=d;return}
+ if(drag){end=clamp(drag.end+Math.round((drag.x-e.offsetX)/geom.step),span,bars.length)}
+ cursor={i:clamp(end-span+Math.floor(fraction(e.offsetX)*span),end-span,end-1),y:e.offsetY};draw()
+};
+cv.onpointerup=cv.onpointercancel=e=>{touches.delete(e.pointerId);drag=null};
+cv.onpointerleave=()=>{if(!drag){cursor=null;draw()}};
+cv.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();let i=clamp((cursor?.i??end-1)+(e.key==='ArrowRight'?1:-1),0,bars.length-1);end=clamp(end,i+1,i+span);cursor={i};draw()}};
+new ResizeObserver(draw).observe(cv);switchTo('日线');
+})().catch(err=>{document.getElementById('notice').textContent='图表加载失败，请使用新版 Chrome 或 Edge。';console.error(err)});
+</script></html>

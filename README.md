@@ -1,6 +1,14 @@
 # NKG 价值投资日课
 
-问「截至 2025-12-31，按缠论看 588170.SH 日周线的中枢、背驰和二三类买卖点」时，走[日周线结构复核](skills/market-session-research/references/chanlun.md)。直接查询项目行情，也能离线读取指定文件。
+问「截至 2025-12-31，按缠论看 588170.SH 日线中枢、背驰线索和一二三类买卖点」时，走[日线复核](skills/market-session-research/references/chanlun.md)。项目 CZSC 1.0.3 仅用已收盘日线形成条件预案，支持代码查询和离线文件。无需激活环境，在项目根目录执行下列命令。
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m qmt.chanlun --symbol 588170.SH --as-of 2025-12-31
+```
+
+想看图可以问「截至 2026-12-18 收盘，用上市以来日线计算，先显示半年，画 588170.SH 日线缠论图，列出当天确认、末笔待确认和历史信号，按提供的成本分别说明补仓、止盈和原仓风险条件。」[本地图表与数据口径](skills/market-session-research/references/chanlun.md#生成本地交互图)列出命令和条件价来源。
+
+新工作区按[缠论环境重建步骤](skills/market-session-research/references/chanlun.md#重建项目环境)安装 [Windows 依赖](requirements-chanlun.txt)。其他研究入口可继续使用原 Python。
 
 直接问「这条新闻和这家公司有关系吗？」会先核对消息、业务往来和利润来源。追问「那买什么？」只比较这个主题里最相关的几家，说明为什么选它们，或者为什么先留现金。问「这只股票现在贵吗？」才深入算企业价值，反推现价要求的利润。普通问题直接在对话里回答，不读账户，不自动生成报告。
 
@@ -60,7 +68,7 @@ foreach ($skill in Get-ChildItem ./skills -Directory) {
 ## 离线验证
 
 ```powershell
-python -X utf8 -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v
 Push-Location skills/dividend-stock-research
 try { python -X utf8 -m unittest discover -s tests -v } finally { Pop-Location }
 ```
